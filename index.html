@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anik Dhiman, AI Engineer in Ghaziabad, India. Explore three projects built with Python, FastAPI and React.">
+  <title>Anik Dhiman · AI Engineer</title>
+  <script>
+    // Set the theme before painting. Local files and private tabs may deny storage.
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    let preference;
+    try { preference = localStorage.getItem('anik.theme'); } catch {}
+    if (!['light', 'dark'].includes(preference)) preference = null;
+    document.documentElement.dataset.theme = preference || (systemTheme.matches ? 'dark' : 'light');
+  </script>
+  <style>
+    :root { 
+      color-scheme: light;
+      --page:#efeee8; --dot:#343e4214; --surface:#fffefa; --ink:#182829;
+      --text:#465557; --line:#dadfd9; --brand:#116655; --chip:#f3f5ef;
+      --button:#173e37; --label:#fff; --focus:#bf5100; --sky:#f3c597;
+      --glow:0 24px 60px -22px #20382f38,0 5px 12px #20382f09;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page:#10171f; --dot:#94b6e119; --surface:#1a2431; --ink:#f2f5fb;
+      --text:#bdcadc; --line:#384557; --brand:#8be5cc; --chip:#232f3f;
+      --button:#a1ecd5; --label:#102e2d; --focus:#ffcb89; --sky:#33456a;
+      --glow:0 24px 65px -18px #030914ac;
+    }
+    * {box-sizing:border-box}
+    body {
+      margin:0; min-height:100vh; min-height:100svh; padding:24px 14px;
+      display:grid; grid-template-columns:minmax(0,1fr); place-items:center;
+      font:16px/1.5 "Segoe UI",Arial,sans-serif; color:var(--ink);
+      background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center/19px 19px var(--page);
+    }
+    .card,dialog {
+      width:min(100%, 540px); background:var(--surface); color:var(--ink);
+      border:1px solid var(--line); border-radius:26px; box-shadow:var(--glow);
+      --pad:clamp(20px,6vw,36px);
+    }
+    .card {overflow:hidden; min-width:0}
+    header {position:relative; background:var(--sky)}
+    canvas {display:block; width:100%; height:clamp(144px,38vw,200px); image-rendering:pixelated; object-fit:cover}
+    button,a {color:inherit; text-decoration:none; font:inherit; cursor:pointer; touch-action:manipulation}
+    a,button,.skill,.location {display:inline-flex; align-items:center; justify-content:center; gap:9px}
+    button,a {transition:transform .15s, background .15s, border-color .15s}
+    :focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+    svg {width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+    .theme,.motion {
+      position:absolute; right:16px; padding:5px; border:1px solid #ffffff6b;
+      border-radius:40px; background:#122431a8; color:#fff; gap:4px;
+    }
+    .theme {top:16px}
+    .motion {bottom:12px; width:36px; height:36px}
+    .motion svg {width:17px; height:17px; fill:currentColor; stroke:none}
+    .motion[aria-pressed="false"] .play,.motion[aria-pressed="true"] .pause {display:none}
+    header button:focus-visible {outline-color:white; box-shadow:0 0 0 7px #122431}
+    .theme span {display:grid; place-items:center; width:34px; height:34px; border-radius:50%}
+    .theme svg {width:19px;height:19px}
+    [data-theme="light"] .sun,[data-theme="dark"] .moon {background:#fff9ea; color:#182829}
+    .content {padding:0 var(--pad) var(--pad)}
+    .meta {display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-bottom:18px}
+    .avatar {
+      position:relative; margin-top:-46px; background:#153a34; width:96px; height:96px; flex:none;
+      border:5px solid var(--surface); border-radius:26px; display:grid; place-items:center;
+    }
+    .avatar svg {width:88%; height:88%; fill:#fff5d9; stroke:none}
+    .location {font-size:14px; gap:5px; color:var(--text); margin-bottom:8px}
+    .location svg {width:16px}
+    h1,h2,p,ul {margin:0}
+    h1 {font-size:clamp(2rem,7vw,2.8rem); letter-spacing:-.055em; line-height:1.1}
+    .role {color:var(--brand); font-weight:600; font-size:19px; margin:4px 0 12px; letter-spacing:-.02em}
+    .intro {color:var(--text); line-height:1.55; max-width:45ch}
+    ul {list-style:none; padding:0}
+    .skills {display:flex; gap:9px; margin:20px 0 26px; flex-wrap:wrap}
+    .skill {
+      color:var(--ink); font-size:14px; font-weight:600; gap:7px;
+      padding:6px 12px; border-radius:10px; background:var(--chip); border:1px solid var(--line);
+    }
+    .skill svg {width:18px; height:18px}
+    .actions {position:relative; display:flex; gap:10px; padding-top:22px; border-top:1px solid var(--line)}
+    .icon,.primary {border:1px solid var(--line); border-radius:13px; min-height:50px; background:transparent}
+    .icon {width:50px; flex:none; padding:0}
+    .copy {width:auto; padding:0 14px; font-weight:600}
+    #copy-status {
+      position:absolute; bottom:calc(100% - 14px); left:0; right:0; text-align:center;
+      color:var(--brand); font-size:14px; font-weight:600; background:var(--surface);
+    }
+    .fallback {margin-top:16px; font-size:14px; color:var(--text)}
+    .fallback input {
+      display:block; width:100%; padding:10px 6px; margin-top:6px; font:inherit; color:var(--ink);
+      background:var(--chip); border:1px solid var(--line); border-radius:8px;
+    }
+    .primary {
+      flex:1; font-weight:600; letter-spacing:-.01em; padding:0 12px;
+      background:var(--button); color:var(--label); border-color:transparent;
+    }
+    .primary svg {width:19px}
+    .social {fill:currentColor; stroke:none}
+    body:has(dialog[open]) {overflow:hidden}
+    dialog {
+      width:min(480px,calc(100% - 32px)); padding:var(--pad); max-height:88vh; max-height:88svh;
+      overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+    }
+    dialog::backdrop {background:#06141c99; backdrop-filter:blur(4px)}
+    @media (prefers-reduced-motion:no-preference) {
+      @supports (transition-behavior:allow-discrete) {
+        dialog,dialog::backdrop {
+          opacity:0;
+          transition:opacity .18s, transform .18s ease-out, display .18s allow-discrete, overlay .18s allow-discrete;
+        }
+        dialog {transform:translateY(8px) scale(.985)}
+        dialog[open],dialog[open]::backdrop {opacity:1; transform:none}
+        @starting-style {
+          dialog[open],dialog[open]::backdrop {opacity:0}
+          dialog[open] {transform:translateY(8px) scale(.985)}
+        }
+      }
+    }
+    .dialog-head {display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px}
+    h2 {font-size:1.55rem; line-height:1.1; letter-spacing:-.04em}
+    .dialog-head button {width:44px; min-height:44px}
+    dialog li {border-top:1px solid var(--line)}
+    dialog a {display:flex; justify-content:space-between; gap:16px; padding:18px 0}
+    dialog li:last-child a {padding-bottom:4px}
+    dialog strong {font-size:1.05rem; color:var(--brand)}
+    dialog small {display:block; margin-top:4px; font-size:15px; color:var(--text)}
+    @media (hover:hover) {
+      .primary:hover,header button:hover {transform:translateY(-2px)}
+      .icon:hover {border-color:var(--brand); background:var(--chip)}
+      dialog a:hover strong {text-decoration:underline; text-underline-offset:4px}
+    }
+    @media (max-width:539px) {
+      .copy {width:50px; padding:0}
+      .copy span {display:none}
+    }
+    @media (max-width:450px) {
+      body {padding:16px 12px}
+      .card {border-radius:21px}
+      .theme {right:10px;top:10px}
+      .motion {right:10px; bottom:10px}
+      .avatar {width:80px;height:80px; margin-top:-36px; border-radius:22px}
+      .location {font-size:13px; margin-bottom:6px}
+      .skills,.actions {gap:6px}
+      .skill {font-size:13px; padding:6px 8px; gap:5px}
+      .primary {padding:0 2px; font-size:15px}
+      .icon {width:46px}
+    }
+    @media (max-width:370px) {
+      body {padding-block:12px}
+      .card,dialog {--pad:16px}
+      .meta {margin-bottom:14px}
+      .skills {margin:16px 0 22px}
+      .actions {gap:4px; padding-top:18px}
+      .motion {width:32px; height:32px; bottom:8px}
+      .icon {width:44px}
+      .primary {padding:0; font-size:14px}
+      .primary svg {display:none}
+      .skill {padding:5px 6px; gap:4px}
+      .skill svg {width:15px}
+      .dialog-head {margin-bottom:12px}
+      h2 {font-size:1.25rem}
+      dialog a {gap:8px; padding:12px 0}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .motion {display:none}
+      button,a {transition:none!important; transform:none!important}
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="name">
+    <header>
+      <canvas width="270" height="100" aria-hidden="true"></canvas>
+      <button type="button" class="theme" role="switch" aria-label="Dark mode" aria-checked="false">
+        <span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span>
+        <span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.1a9 9 0 1 0 11 11Z"/></svg></span>
+      </button>
+      <button type="button" class="motion" aria-label="Pause landscape animation" aria-pressed="false" title="Pause landscape animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M6 3v18l14-9z"/></svg>
+      </button>
+    </header>
+    <div class="content">
+      <div class="meta">
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path fill-rule="evenodd" d="M9 46V23h4v-4h14v4h4v23h-6V35H15v11Zm6-16h10v-6H15Zm20-11h15v4h5v19h-5v4H35Zm6 5v17h8V24Z"/>
+            <path fill="#ffba6b" d="M50 5h3v4h4v3h-4v4h-3v-4h-4V9h4zM9 50h5v5H9z"/>
+          </svg>
+        </div>
+        <p class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Ghaziabad, India</p>
+      </div>
+      <h1 id="name">Anik Dhiman</h1>
+      <p class="role">AI Engineer</p>
+      <p class="intro">I build tools that help people search documents, find relevant jobs and choose the right AI model for a task.</p>
+      <ul class="skills" aria-label="Technical skills">
+        <li class="skill"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><path fill="#4282ba" d="M6 7V4Q6 1 12 1t6 3v5q0 2-3 2H9q-4 0-4 5v1H3q-3 0-3-5t3-5h10V6H6Z"/><path fill="#e9ac25" d="M18 17v3q0 3-6 3t-6-3v-5q0-3 3-3h6q4 0 4-4V7h2q3 0 3 5t-3 5H11v1h7Z"/><circle fill="white" cx="9" cy="4" r="1.2"/><circle fill="white" cx="15" cy="20" r="1.2"/></svg>Python</li>
+        <li class="skill"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><circle fill="#009688" cx="12" cy="12" r="11"/><path fill="white" d="M14 3 6 14h5l-1 7 8-11h-5Z"/></svg>FastAPI</li>
+        <li class="skill"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:#219fbe;stroke-width:1.6"><circle fill="#219fbe" cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="11" ry="4.2"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(120 12 12)"/></svg>React</li>
+      </ul>
+      <div class="actions">
+        <button type="button" class="primary" aria-haspopup="dialog" aria-controls="projects">View projects
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="icon copy" aria-label="Copy Email" title="Copy Email">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          <span>Copy Email</span>
+        </button>
+        <a class="icon" href="https://github.com/TheAnikDhiman" target="_blank" rel="noopener noreferrer" aria-label="Anik on GitHub" title="GitHub">
+          <svg class="social" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8C5.7.8.6 5.9.6 12.2c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.6 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.1 1.8 1.1 3.1 0 4.3-2.6 5.3-5.2 5.6.4.4.8 1.1.8 2.1v3.3c0 .3.2.7.8.6a11.4 11.4 0 0 0-3.8-22.2Z"/></svg>
+        </a>
+        <a class="icon" href="https://www.linkedin.com/in/theanikdhiman/" target="_blank" rel="noopener noreferrer" aria-label="Anik on LinkedIn" title="LinkedIn">
+          <svg class="social" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h16a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Zm.6 8.4v10h3.1v-10Zm1.6-5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm4 5v10h3.1v-5c0-3.2 3.8-3.4 3.8 0v5h3.1v-5.9c0-5-5.1-5.1-7-2.8V9.4Z"/></svg>
+        </a>
+        <p id="copy-status" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="fallback" hidden>
+        <label for="email">Select and copy the email address manually.</label>
+        <input id="email" value="dhimananik2629@gmail.com" readonly>
+      </div>
+    </div>
+  </main>
+  <dialog id="projects" aria-labelledby="project-title">
+    <div class="dialog-head">
+      <h2 id="project-title">Selected projects</h2>
+      <form method="dialog"><button class="icon" aria-label="Close projects" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    </div>
+    <ul>
+      <li><a href="https://github.com/TheAnikDhiman/talentscout-ai" target="_blank" rel="noopener noreferrer"><span><strong>TalentScout AI</strong><small>Turns a hiring request into a search for relevant job listings and filters the results by skill.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li>
+      <li><a href="https://github.com/TheAnikDhiman/sentinel" target="_blank" rel="noopener noreferrer"><span><strong>Sentinel</strong><small>Routes each request to an AI model based on task complexity and tracks the cost.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li>
+      <li><a href="https://github.com/TheAnikDhiman/DocuMInd" target="_blank" rel="noopener noreferrer"><span><strong>DocuMind</strong><small>Retrieves relevant passages from documents to answer questions about their contents.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></li>
+    </ul>
+  </dialog>
+  <script>
+    const themeButton = document.querySelector('.theme');
+    const projects = document.querySelector('#projects');
+    const openProjects = document.querySelector('.primary');
+    const closeProjects = projects.querySelector('button');
+    const lastProject = projects.querySelector('li:last-child a');
+    openProjects.addEventListener('click', () => {
+      projects.showModal();
+      projects.scrollTop = 0;
+      updateMotion();
+    });
+    projects.addEventListener('close', () => {
+      openProjects.focus({preventScroll:true});
+      updateMotion();
+    });
+    projects.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const first = event.shiftKey ? lastProject : closeProjects;
+      const last = event.shiftKey ? closeProjects : lastProject;
+      if (event.target === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    // Ignore clicks on dialog padding and drags that started inside the panel.
+    function onBackdrop(event) {
+      if (event.target !== projects) return false;
+      const box = projects.getBoundingClientRect();
+      return event.clientX < box.left || event.clientX > box.right ||
+             event.clientY < box.top || event.clientY > box.bottom;
+    }
+    let startedOutside = false;
+    projects.addEventListener('pointerdown', event => {
+      startedOutside = onBackdrop(event);
+    });
+    projects.addEventListener('click', event => {
+      if (startedOutside && onBackdrop(event)) projects.close();
+      startedOutside = false;
+    });
+
+    const copyButton = document.querySelector('.copy');
+    const copyStatus = document.querySelector('#copy-status');
+    const fallback = document.querySelector('.fallback');
+    const email = document.querySelector('#email');
+    let feedbackTimer;
+    copyButton.addEventListener('click', async () => {
+      if (copyButton.hasAttribute('aria-busy')) return;
+      copyButton.setAttribute('aria-busy', 'true');
+      clearTimeout(feedbackTimer);
+      copyStatus.textContent = '';
+      try {
+        await navigator.clipboard.writeText(email.value);
+        fallback.hidden = true;
+        copyStatus.textContent = 'Email copied!';
+        feedbackTimer = setTimeout(() => { copyStatus.textContent = ''; }, 2500);
+      } catch {
+        copyStatus.textContent = 'Couldn’t copy email.';
+        fallback.hidden = false;
+        email.focus();
+        email.select();
+      } finally {
+        copyButton.removeAttribute('aria-busy');
+      }
+    });
+
+    function applyTheme(dark) {
+      const theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      themeButton.setAttribute('aria-checked',String(dark));
+      themeButton.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      setLandscape(dark);
+    }
+    themeButton.addEventListener('click', () => {
+      preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(preference === 'dark');
+      try { localStorage.setItem('anik.theme', preference); } catch {}
+    });
+    systemTheme.addEventListener('change', event => {
+      if (!preference) applyTheme(event.matches);
+    });
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motionButton = document.querySelector('.motion');
+    const canvas = document.querySelector('canvas');
+    const screenCtx = canvas.getContext('2d');
+    const previous = canvas.cloneNode();
+    const previousCtx = previous.getContext('2d');
+    let paused = false;
+    let renderScene, fading = false;
+    let frameId = null, lastFrame = null, elapsed = 0;
+
+    function canAnimate() {
+      return !paused && !reducedMotion.matches && !document.hidden && !projects.open;
+    }
+    function paintFrame() {
+      renderScene(elapsed);
+      if (!fading) return;
+      const progress = Math.min(1, elapsed / .85);
+      const blend = progress * progress * (3 - 2 * progress);
+      screenCtx.globalAlpha = 1 - blend;
+      screenCtx.drawImage(previous, 0, 0);
+      screenCtx.globalAlpha = 1;
+      fading = progress < 1;
+    }
+    function setLandscape(night, transition = true) {
+      if (!screenCtx) return;
+      // Snapshot the displayed frame so even a reversal mid-fade stays continuous.
+      fading = Boolean(transition && renderScene && previousCtx && canAnimate());
+      if (fading) previousCtx.drawImage(canvas, 0, 0);
+      renderScene = createLandscape(night, reducedMotion.matches);
+      elapsed = 0;
+      if (renderScene) paintFrame();
+      updateMotion();
+    }
+    function animate(now) {
+      // Use active time only. A 30 fps cap keeps the pixel steps crisp.
+      if (lastFrame === null) lastFrame = now;
+      const delta = now - lastFrame;
+      if (delta >= 1000 / 30 - 1) {
+        elapsed += delta / 1000;
+        lastFrame = now;
+        paintFrame();
+      }
+      frameId = requestAnimationFrame(animate);
+    }
+    function updateMotion() {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      lastFrame = null;
+      frameId = renderScene && canAnimate() ? requestAnimationFrame(animate) : null;
+    }
+    motionButton.addEventListener('click', () => {
+      paused = !paused;
+      motionButton.setAttribute('aria-pressed', String(paused));
+      motionButton.title = paused ? 'Resume landscape animation' : 'Pause landscape animation';
+      updateMotion();
+    });
+    reducedMotion.addEventListener('change', () => {
+      setLandscape(document.documentElement.dataset.theme === 'dark', false);
+    });
+    document.addEventListener('visibilitychange', updateMotion);
+
+    // Cache the seeded scenery in layers so reflections stay behind both banks.
+    function createLandscape(night, still) {
+      const terrain = canvas.cloneNode();
+      const banks = canvas.cloneNode();
+      let ctx = terrain.getContext('2d');
+      if (!ctx) return;
+      let seed = 75;
+      function random(limit) {
+        seed = seed * 16807 % 2147483647;
+        return Math.floor(seed / 2147483647 * limit);
+      }
+      function rect(color,x,y,w=1,h=1) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x),Math.round(y),w,h);
+      }
+      function gradient(y,h,colors) {
+        const paint = ctx.createLinearGradient(0,y,0,y+h);
+        colors.forEach((color,i) => paint.addColorStop(i/(colors.length-1),color));
+        rect(paint,0,y,270,h);
+      }
+      function disk(x,y,r,color) {
+        for(let i=-r;i<=r;i++) {
+          const half = Math.floor(Math.sqrt(r*r-i*i));
+          rect(color,x-half,y+i,half*2+1);
+        }
+      }
+      const light = night ? '#fff6cf' : '#fffbd2';
+      const sky = night ? ['#101737','#3c4282','#b079a1'] : ['#83c9d6','#f9dfb7','#ffb276'];
+      const stars = Array.from({length:night ? 86 : 0}, () => [random(270), random(48)]);
+      const clouds = [[24,19,8],[97,12,6],[179,28,10],[68,35,9],[233,39,11]];
+      const birds = [[113,26],[120,23],[124,28]];
+      const glints = [];
+      const cloud = night ? '#9686bc59' : '#fff4d5bf';
+      function drawCloud(x,y) {
+        rect(cloud,x,y,34,2); rect(cloud,x+6,y-3,20,3);
+        rect(cloud,x+10,y-5,10,2); rect(cloud,x-6,y+3,15);
+      }
+      function drawStars(t) {
+        stars.forEach(([x,y],i) => {
+          const pulse = still ? 1 : .5 + .5 * Math.sin(t * (2 + i % 7 * .41) + i * 2.4);
+          ctx.globalAlpha = .14 + .86 * pulse;
+          rect('#fffbd9',x,y);
+          if (i % 13 === 0 || (!still && i % 3 === 0 && pulse > .65)) {
+            if (!still) ctx.globalAlpha = Math.max(0, (pulse - .65) / .35);
+            rect('#fffbd996',x-1,y,3);
+            rect('#fffbd996',x,y-1,1,3);
+            if (!still && i % 13 === 0 && pulse > .85) {
+              ctx.globalAlpha = (pulse - .85) / .15;
+              rect('#fffbd996',x-2,y,5);
+              rect('#fffbd996',x,y-2,1,5);
+            }
+          }
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // Each meteor gets its own path and a 5–8 second start-to-start interval.
+      let nextMeteor = 5 + Math.random() * 3;
+      let meteorStart = -1, originX, originY, direction;
+      function drawMeteor(t) {
+        if (t >= nextMeteor) {
+          meteorStart = t;
+          nextMeteor = t + 5 + Math.random() * 3;
+          direction = Math.random() < .5 ? -1 : 1;
+          originX = (direction === 1 ? 46 : 175) + Math.random() * 32;
+          originY = 3 + Math.random() * 6;
+        }
+        const age = (t - meteorStart) / .95;
+        if (age >= 1) return;
+        const intensity = Math.min(1, age * 7, (1 - age) * 4);
+        const x = originX + direction * age * 80;
+        const y = originY + age * 22;
+        for (let d = 1; d <= 26; d++) {
+          ctx.globalAlpha = intensity * (1 - d / 27);
+          rect(light,x - direction * d,y - d * 22 / 80);
+        }
+        ctx.globalAlpha = intensity;
+        rect(light,x,y,2,2);
+        rect('#fffbd996',x-1,y,4);
+        rect('#fffbd996',x,y-1,1,4);
+        ctx.globalAlpha = 1;
+      }
+
+      function drawBirds(t) {
+        // Begin with the original flock in view, then leave a gap between flights.
+        const travel = still ? 0 : (t * 27 + 140) % 410 - 140;
+        birds.forEach(([x,y],i) => {
+          const bx = x + travel;
+          if (bx < -5 || bx > canvas.width) return;
+          const by = still ? y : y - 5 + Math.sin(t * 1.6 + i) * 2;
+          const flap = still ? -1 : Math.round(Math.sin(t * 10 + i * 1.8));
+          rect('#395258',bx,by+1+flap,2);
+          rect('#395258',bx+2,by+1);
+          rect('#395258',bx+3,by+1+flap,2);
+        });
+      }
+      function drawReflections(t) {
+        glints.forEach(([x,y,width],i) => {
+          const wave = Math.sin(t * (night ? 2.3 : 3.2) + i * 2.4 + y * .28);
+          const shimmer = .5 + .5 * Math.sin(t * (2 + i % 5 * .62) + i * 1.7);
+          const length = Math.max(1, Math.round(width * (.45 + shimmer)));
+          ctx.globalAlpha = .15 + .83 * shimmer;
+          rect(light,x + wave * 2.5 + (width - length) / 2,y,length);
+        });
+        ctx.globalAlpha = 1;
+      }
+      function drawWindows(t) {
+        const flicker = .81 + .1 * Math.sin(5*t) + .055 * Math.sin(13*t) + .03 * Math.sin(19*t);
+        ctx.globalAlpha = flicker;
+        rect('#ffe787',211,65,2,3);
+        ctx.globalAlpha = flicker + .08 * Math.cos(7*t);
+        rect('#ffe787',220,65,2,3);
+        ctx.globalAlpha = 1;
+      }
+      function paintScene(t) {
+        gradient(0,70,sky);
+        if (night) {
+          drawStars(t);
+          if (!still) drawMeteor(t);
+        }
+        disk(153,34,20,'#fffdda18');
+        disk(153,34,16,'#fffdda36');
+        disk(153,34,12,light);
+        for (const [start,y,speed] of clouds) {
+          const drift = night || still ? 0 : Math.round(t * speed);
+          const x = (start + drift) % canvas.width;
+          drawCloud(x,y);
+          if (x + 34 > canvas.width) drawCloud(x - canvas.width,y);
+          if (x < 6) drawCloud(x + canvas.width,y);
+        }
+        if (!night) drawBirds(t);
+        ctx.drawImage(terrain,0,0);
+        if (!still) drawReflections(t);
+        ctx.drawImage(banks,0,0);
+        if (night && !still) drawWindows(t);
+      }
+      // Interpolate the vertices of each ridge, adding fine details to the peaks.
+      function ridge(points,color,snow) {
+        for(let i=1;i<points.length;i++) {
+          const [x0,y0]=points[i-1], [x1,y1]=points[i];
+          for(let x=x0;x<x1;x++) {
+            const y=Math.round(y0+(y1-y0)*(x-x0)/(x1-x0) + Math.sin(x*.7)+random(2));
+            rect(color,x,y,1,71-y);
+            if(snow && y<42) rect(snow,x,y,1,Math.max(0,Math.round((42-y)*(y0 > y1 ? 0.8 : 0.35)+random(4)-2)));
+          }
+        }
+      }
+      seed=78;
+      ridge([[0,42],[21,31],[49,47],[80,25],[92,36],[99,33],[124,51],[135,46],[149,54],[182,36],[190,40],[211,28],[240,48],[270,31]],
+        night?'#535281':'#b18482',night?'#9896bc':'#ffe2bd');
+      ridge([[0,44],[28,52],[50,42],[89,56],[108,49],[141,61],[173,54],[208,43],[245,57],[270,44]],night?'#343961':'#677e83');
+      ridge([[0,41],[46,55],[75,59],[110,64],[152,67],[181,62],[225,48],[270,48]],night?'#242e53':'#456a70');
+      gradient(68,32,night ? ['#8474a0','#283b6b'] : ['#ffc28d','#6badaf','#467e85']);
+      for(let i=0;i<185;i++) {
+        const y=random(32);
+        rect(i%2?'#fffbd235':'#1f35452a',random(270),68+y,random(13)+2);
+        if (i % 3 === 0) {
+          const glint = [146+random(13+y)-y/2,68+y,random(9)+1];
+          if (still) rect(light+'aa', ...glint);
+          else glints.push(glint);
+        }
+      }
+      ctx = banks.getContext('2d');
+      if (!ctx) return;
+      function pine(x,base,h,color) {
+        rect(color,x,base-h,1,h);
+        for(let i=3;i<h-1;i++) {
+          const width=Math.floor(i*.19*(.62+(i%6)*.09)+random(2)*.55);
+          rect(color,x-width,base-h+i,2*width+1);
+        }
+      }
+      const forest=night?'#172340':'#244f52';
+      const near=night?'#0b142a':'#113338';
+      for(let i=0;i<2;i++) {
+        const edge=i?270:0, direction=i?-1:1;
+        const length=i?87:117;
+        for(let d=0;d<length;d++) {
+          const x=edge+direction*d;
+          const y=Math.round(69-14*(1-d/length)+Math.sin(d*.14));
+          rect(forest,x,y,1,Math.max(1,Math.round(76-y-d*6/length)));
+          if(d%2===0) pine(x,y+1,Math.round((9+random(14))*(1-d/length))+3,forest);
+        }
+      }
+      // A lamp in the cabin on the right bank.
+      rect('#422e34',209,62,16,10);
+      rect(night?'#98604f':'#dd8959',210,63,13,8);
+      rect('#472f37',220,54,2,6);
+      for(let i=0;i<9;i++) {
+        rect('#472f37',216-i,55+i,2*i+1);
+        rect(night?'#905869':'#c35736',217-i,56+i,2*i+1);
+      }
+      rect('#412d31',215,66,3,6);
+      if (!night || still) {
+        for (const x of [211,220]) rect('#ffe787',x,65,2,3);
+      }
+      for(let d=0;d<100;d++) {
+        for(const x of [d,269-d]) {
+          const top=Math.round(75+d*.23+Math.sin(d*.13)*2);
+          rect(near,x,top,1,100-top);
+          if(d%4===0) pine(x,top+2,Math.round((22+random(28))*(1-d/100))+3,near);
+        }
+      }
+      for(const [x,h] of [[5,72],[21,56],[34,40],[229,44],[247,61],[264,77]]) pine(x,94,h,near);
+      ctx = screenCtx;
+      return paintScene;
+    }
+    applyTheme(document.documentElement.dataset.theme === 'dark');
+  </script>
+</body>
+</html>
